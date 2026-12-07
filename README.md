@@ -1,71 +1,37 @@
-# Detector de anomalias em logins
+# SENTINEL — detector de anomalias em logins
 
-Projeto de portfólio que analisa eventos de autenticação e sinaliza padrões que podem merecer investigação. Os dados do modo de demonstração são inteiramente sintéticos.
+Um painel visual de segurança para explorar padrões suspeitos em eventos de autenticação. A interface roda no navegador; o analisador Python também está disponível por linha de comando.
 
-## O que detecta
+> Demo de portfólio com dados sintéticos. Os alertas são heurísticas para investigação e não comprovam ataques.
 
-- Muitas falhas de login na mesma conta em uma janela curta.
-- Falhas para uma conta vindas de vários IPs.
-- Eventos fora do intervalo configurado (por padrão, 08:00–20:59 UTC).
+## Painel web
 
-Os alertas são heurísticas didáticas: não provam que houve um ataque. Em um ambiente real, ajuste os limites e o fuso horário ao contexto.
+[Abrir demo online](https://barbosayollanda-source.github.io/login-anomaly-detector/)
 
-## Requisitos e execução
+Para abrir localmente, sirva esta pasta com: python -m http.server 8000. Depois, acesse http://localhost:8000.
 
-Requer Python 3.10 ou superior.
+O dashboard mostra métricas, atividade por hora em UTC, eventos recentes e alertas prioritários. Pesquise e filtre eventos, ajuste limites, exporte alertas em CSV ou importe um arquivo para análise local no navegador. Os dados importados não são enviados a um servidor.
 
-```bash
-python -m venv .venv
-```
+## Regras de detecção
 
-Ative o ambiente virtual e instale as dependências:
+- Falhas repetidas da mesma conta numa janela móvel (padrão: 5 falhas em 10 minutos).
+- Tentativas com falha vindas de vários IPs (padrão: 3 IPs distintos).
+- Eventos fora do intervalo usual de 08:00 a 20:59 UTC.
 
-```bash
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+Os limites são ajustáveis no painel. A interface e o analisador Python usam o mesmo formato de dados; o painel executa as heurísticas localmente em JavaScript.
 
-# macOS/Linux
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+## CSV aceito
 
-Execute a demonstração, que cria `data/login_events.csv` e produz `output/alertas.csv` e `output/resumo.csv`:
-
-```bash
-python main.py --demo
-```
-
-Analise um CSV próprio com as colunas `timestamp`, `username`, `ip`, `status`. Use `success` ou `failed` em `status`:
-
-```bash
-python main.py --input data/login_events.csv --output output
-```
-
-Personalize os limites, por exemplo:
-
-```bash
-python main.py --demo --failures 4 --window 15 --ips 2
-```
-
-Execute os testes automatizados:
-
-```bash
-python -m unittest -v
-```
-
-## Formato do CSV
-
-```csv
 timestamp,username,ip,status
-2026-11-20T08:01:00Z,ana,203.0.113.10,success
-2026-11-20T08:04:00Z,ana,203.0.113.10,failed
-```
+2026-12-07T08:01:00Z,ana,203.0.113.10,success
+2026-12-07T08:04:00Z,ana,203.0.113.10,failed
 
-## Próximos passos
+## CLI em Python
 
-- Criar gráficos de eventos e alertas por horário.
-- Documentar falsos positivos e limitações.
-- Adicionar uma consulta SQL equivalente às agregações.
+Requer Python 3.10 ou superior. Crie um ambiente virtual e instale as dependências com: python -m venv .venv e pip install -r requirements.txt.
 
-Use apenas dados sintéticos ou dados públicos apropriados. Não publique logs privados, senhas, tokens ou dados pessoais.
+Demonstração sintética: python main.py --demo
+
+Analisar um arquivo próprio: python main.py --input data/login_events.csv --output output
+
+Use apenas dados sintéticos ou públicos apropriados. Não publique logs privados, senhas, tokens ou dados pessoais.
